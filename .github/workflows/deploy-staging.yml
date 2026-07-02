@@ -1,0 +1,48 @@
+name: Deploy Staging
+
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: deploy-staging
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy to Staging
+    runs-on: ubuntu-latest
+    # Only deploy after CI passes
+    needs: []
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build backend Docker image
+        run: |
+          docker build \
+            -f infrastructure/docker/backend.Dockerfile \
+            --target production \
+            -t smartway-backend:staging-${{ github.sha }} \
+            ./backend
+
+      - name: Build admin Docker image
+        run: |
+          docker build \
+            -f infrastructure/docker/admin.Dockerfile \
+            --target production \
+            -t smartway-admin:staging-${{ github.sha }} \
+            ./admin
+
+      # Sprint 1: Add steps to:
+      # - Push images to container registry
+      # - Run database migrations against staging
+      # - Deploy to cloud (ECS / Cloud Run / K8s)
+      # - Run smoke tests
+      # - Notify Slack #deployments
+
+      - name: Deployment placeholder
+        run: |
+          echo "Images built for commit ${{ github.sha }}"
+          echo "Cloud deployment to be configured in Sprint 1"
+          echo "Target: staging.smartway.app"

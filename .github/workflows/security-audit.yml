@@ -1,0 +1,49 @@
+name: Weekly Security Audit
+
+on:
+  schedule:
+    - cron: "0 9 * * 1"  # Every Monday at 09:00 UTC
+  workflow_dispatch:
+
+jobs:
+  audit-backend:
+    name: Backend npm audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: npm ci
+        working-directory: backend
+      - run: npm audit --audit-level=moderate
+        working-directory: backend
+
+  audit-admin:
+    name: Admin npm audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: npm ci
+        working-directory: admin
+      - run: npm audit --audit-level=moderate
+        working-directory: admin
+
+  flutter-outdated:
+    name: Flutter package freshness
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.x"
+          channel: stable
+      - run: flutter pub get
+        working-directory: mobile
+      - name: Report outdated packages
+        run: flutter pub outdated
+        working-directory: mobile
+        continue-on-error: true

@@ -1,0 +1,77 @@
+services:
+  postgres:
+    image: postgis/postgis:16-3.4
+    container_name: smartway_postgres
+    environment:
+      POSTGRES_DB: smartway_dev
+      POSTGRES_USER: smartway
+      POSTGRES_PASSWORD: smartway_dev_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U smartway -d smartway_dev"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  redis:
+    image: redis:7-alpine
+    container_name: smartway_redis
+    command: redis-server --appendonly yes
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: ../infrastructure/docker/backend.Dockerfile
+      target: development
+    container_name: smartway_backend
+    env_file:
+      - .env.development
+    ports:
+      - "3001:3001"
+    volumes:
+      - ./backend/src:/app/src
+      - ./backend/test:/app/test
+      # Prevent overwriting container's node_modules
+      - /app/node_modules
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command: npm run start:dev
+    restart: unless-stopped
+
+  admin:
+    build:
+      context: ./admin
+      dockerfile: ../infrastructure/docker/admin.Dockerfile
+      target: development
+    container_name: smartway_admin
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./admin/src:/app/src
+      - /app/node_modules
+      - /app/.next
+    depends_on:
+      - backend
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:3001/api/v1
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  redis_data:

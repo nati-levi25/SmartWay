@@ -1,0 +1,203 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # ── Backend ────────────────────────────────────────────────────
+  backend:
+    name: Backend (NestJS)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_DB: smartway_test
+          POSTGRES_USER: smartway
+          POSTGRES_PASSWORD: test_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+        working-directory: backend
+
+      - name: Lint
+        run: npm run lint:check
+        working-directory: backend
+
+      - name: Format check
+        run: npm run format:check
+        working-directory: backend
+
+      - name: Build
+        run: npm run build
+        working-directory: backend
+
+      - name: Unit tests + coverage
+        run: npm run test:cov
+        working-directory: backend
+        env:
+          NODE_ENV: test
+          DATABASE_URL: postgresql://smartway:test_password@localhost:5432/smartway_test
+          REDIS_URL: redis://localhost:6379
+
+      - name: Upload coverage
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: backend-coverage
+          path: backend/coverage/
+
+  # ── Mobile (Flutter) ───────────────────────────────────────────
+  mobile:
+    name: Mobile (Flutter)
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.x"
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+        working-directory: mobile
+
+      - name: Analyze
+        run: dart analyze --fatal-infos
+        working-directory: mobile
+
+      - name: Format check
+        run: dart format --set-exit-if-changed .
+        working-directory: mobile
+
+      - name: Unit + widget tests
+        run: flutter test --coverage
+        working-directory: mobile
+
+      - name: Upload coverage
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mobile-coverage
+          path: mobile/coverage/
+
+  # ── Admin Portal (Next.js) ─────────────────────────────────────
+  admin:
+    name: Admin Portal (Next.js)
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: admin/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+        working-directory: admin
+
+      - name: Lint
+        run: npm run lint
+        working-directory: admin
+
+      - name: Type check
+        run: npx tsc --noEmit
+        working-directory: admin
+
+      - name: Build
+        run: npm run build
+        working-directory: admin
+
+      - name: Tests
+        run: npm test -- --passWithNoTests --coverage
+        working-directory: admin
+
+  # ── Security Audit ─────────────────────────────────────────────
+  security:
+    name: Security Audit
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Audit backend
+        run: npm audit --audit-level=high
+        working-directory: backend
+
+      - name: Audit admin
+        run: npm audit --audit-level=high
+        working-directory: admin
+
+  # ── Migration check ────────────────────────────────────────────
+  migrations:
+    name: Migration Integrity
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Check all migrations have down() method
+        run: |
+          node -e "
+            const fs = require('fs');
+            const path = require('path');
+            const dir = 'database/migrations';
+            if (!fs.existsSync(dir)) process.exit(0);
+            const files = fs.readdirSync(dir).filter(f => f.endsWith('.ts'));
+            let failed = false;
+            files.forEach(f => {
+              const content = fs.readFileSync(path.join(dir, f), 'utf8');
+              if (!content.includes('async down(')) {
+                console.error('Missing down() in: ' + f);
+                failed = true;
+              }
+            });
+            if (failed) process.exit(1);
+            console.log('All migrations have down() methods');
+          "
