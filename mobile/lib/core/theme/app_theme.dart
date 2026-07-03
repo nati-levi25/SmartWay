@@ -5,9 +5,7 @@ abstract final class AppTheme {
 
   static final light = ThemeData(
     useMaterial3: true,
-    colorScheme: ColorScheme.fromSeed(
-      seedColor: _primaryColor,
-    ),
+    colorScheme: ColorScheme.fromSeed(seedColor: _primaryColor),
   );
 
   static final dark = ThemeData(

@@ -1,6 +1,6 @@
 # /new-feature
 
-Scaffold and implement a complete new feature across all SmartWay platform layers.
+Scaffold and implement a complete new feature across all NaviSmart platform layers.
 
 ## Usage
 

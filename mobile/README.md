@@ -1,6 +1,6 @@
-# smartway
+# NaviSmart
 
-A new Flutter project.
+NaviSmart Indoor Navigation — iOS & Android Flutter app.
 
 ## Getting Started
 

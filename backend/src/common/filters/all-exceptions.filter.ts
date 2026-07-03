@@ -1,5 +1,5 @@
 import { ExceptionFilter, Catch, ArgumentsHost, HttpException, HttpStatus } from '@nestjs/common';
-import { Response } from 'express';
+import { Request, Response } from 'express';
 import { v4 as uuidv4 } from 'uuid';
 
 @Catch()
@@ -7,6 +7,10 @@ export class AllExceptionsFilter implements ExceptionFilter {
   catch(exception: unknown, host: ArgumentsHost): void {
     const ctx = host.switchToHttp();
     const response = ctx.getResponse<Response>();
+    const request = ctx.getRequest<Request>();
+
+    const requestId = request.requestId ?? uuidv4();
+    const correlationId = request.correlationId ?? requestId;
 
     let status = HttpStatus.INTERNAL_SERVER_ERROR;
     let code = 'INTERNAL_ERROR';
@@ -33,7 +37,8 @@ export class AllExceptionsFilter implements ExceptionFilter {
     response.status(status).json({
       data: null,
       meta: {
-        requestId: uuidv4(),
+        requestId,
+        correlationId,
         timestamp: new Date().toISOString(),
       },
       error: { code, message, details },

@@ -1,7 +1,7 @@
-# SmartWay — API Specification
+# NaviSmart — API Specification
 
 **Version:** v1
-**Base URL:** `https://api.smartway.app/api/v1`
+**Base URL:** `https://api.navismart.app/api/v1`
 **Date:** 2026-07-02
 
 All endpoints require `Content-Type: application/json`. All timestamps are ISO 8601 UTC. All IDs are UUIDs.
@@ -108,15 +108,9 @@ Invalidate the current refresh token.
 ## Venues
 
 #### GET /venues
-List venues available to the authenticated user. For end users: returns publicly discoverable venues. For venue admins: returns their venue only. For super admins: returns all venues.
+List all active venues. Sprint 1A: all endpoints are public (no auth required until Sprint 2).
 
-**Auth:** Required
-
-**Query params:**
-- `cursor` — pagination cursor
-- `limit` — default 20, max 100
-- `type` — filter by venue type: `mall | hospital | university | airport | other`
-- `near[lat]`, `near[lng]`, `near[radius_m]` — filter venues within radius of coordinates
+**Auth:** None (public — Sprint 1A)
 
 **Response 200:**
 ```json
@@ -124,44 +118,44 @@ List venues available to the authenticated user. For end users: returns publicly
   "data": [
     {
       "id": "uuid",
-      "name": "Grand Central Mall",
+      "name": "NaviSmart Demo Mall",
       "type": "mall",
-      "address": { "street": "...", "city": "Tel Aviv", "country": "IL", "postalCode": "6100101" },
+      "address": { "street": "5 Rothschild Blvd", "city": "Tel Aviv", "country": "IL", "postalCode": "6688227" },
       "timezone": "Asia/Jerusalem",
+      "bounds": { "type": "Polygon", "coordinates": [[[34.79104, 32.07333], ...]] },
+      "settings": { "primaryColor": "#1A73E8", "features": { "promotions": false, "assetTracking": false } },
       "isActive": true,
-      "mapVersion": "sha256:abc123",
-      "floorCount": 4,
-      "createdAt": "2026-01-15T10:00:00Z"
+      "createdAt": "2026-07-02T12:00:00Z",
+      "updatedAt": "2026-07-02T12:00:00Z"
     }
   ],
-  "meta": { "cursor": "...", "hasMore": false, "total": 12 }
+  "meta": { "requestId": "uuid", "timestamp": "2026-07-02T14:30:00Z" }
 }
 ```
 
 ---
 
-#### GET /venues/:venueId
-Get detailed venue information including floor list.
+#### GET /venues/:id
+Get a single venue by UUID.
 
-**Auth:** Required
+**Auth:** None (public — Sprint 1A)
 
 **Response 200:**
 ```json
 {
   "data": {
     "id": "uuid",
-    "name": "Grand Central Mall",
+    "name": "NaviSmart Demo Mall",
     "type": "mall",
-    "address": { ... },
+    "address": { "street": "5 Rothschild Blvd", "city": "Tel Aviv", "country": "IL", "postalCode": "6688227" },
     "timezone": "Asia/Jerusalem",
-    "settings": { "primaryColor": "#1A73E8", "features": { "promotions": true, "assetTracking": false } },
-    "floors": [
-      { "id": "uuid", "level": 0, "name": "Ground Floor", "isActive": true, "sortOrder": 0 },
-      { "id": "uuid", "level": 1, "name": "Level 1", "isActive": true, "sortOrder": 1 }
-    ],
-    "mapVersion": "sha256:abc123",
-    "isActive": true
-  }
+    "bounds": { "type": "Polygon", "coordinates": [[[34.79104, 32.07333], ...]] },
+    "settings": { "primaryColor": "#1A73E8", "features": { "promotions": false, "assetTracking": false } },
+    "isActive": true,
+    "createdAt": "2026-07-02T12:00:00Z",
+    "updatedAt": "2026-07-02T12:00:00Z"
+  },
+  "meta": { "requestId": "uuid", "timestamp": "2026-07-02T14:30:00Z" }
 }
 ```
 
@@ -169,7 +163,167 @@ Get detailed venue information including floor list.
 
 ---
 
-## Maps
+#### GET /venues/:id/floors
+List all floors for a venue, ordered by `sort_order` ascending.
+
+**Auth:** None (public — Sprint 1A)
+
+**Response 200:**
+```json
+{
+  "data": [
+    {
+      "id": "uuid",
+      "venueId": "uuid",
+      "level": 0,
+      "name": "Ground Floor",
+      "nameI18n": { "he": "קומת קרקע" },
+      "floorPlanUrl": "/static/floor-plans/navismart-demo-mall-ground.svg",
+      "isActive": true,
+      "sortOrder": 0,
+      "createdAt": "2026-07-02T12:00:00Z",
+      "updatedAt": "2026-07-02T12:00:00Z"
+    }
+  ],
+  "meta": { "requestId": "uuid", "timestamp": "2026-07-02T14:30:00Z" }
+}
+```
+
+**Errors:** `VENUE_NOT_FOUND` (404)
+
+---
+
+## Floors
+
+#### GET /floors/:id
+Get a single floor by UUID.
+
+**Auth:** None (public — Sprint 1A)
+
+**Response 200:**
+```json
+{
+  "data": {
+    "id": "uuid",
+    "venueId": "uuid",
+    "level": 0,
+    "name": "Ground Floor",
+    "nameI18n": { "he": "קומת קרקע" },
+    "floorPlanUrl": "/static/floor-plans/navismart-demo-mall-ground.svg",
+    "isActive": true,
+    "sortOrder": 0,
+    "createdAt": "2026-07-02T12:00:00Z",
+    "updatedAt": "2026-07-02T12:00:00Z"
+  },
+  "meta": { "requestId": "uuid", "timestamp": "2026-07-02T14:30:00Z" }
+}
+```
+
+**Errors:** `FLOOR_NOT_FOUND` (404)
+
+---
+
+#### GET /floors/:id/pois
+List all active POIs on a floor, ordered by `sort_order` ascending.
+
+**Auth:** None (public — Sprint 1A)
+
+**Response 200:**
+```json
+{
+  "data": [
+    {
+      "id": "uuid",
+      "venueId": "uuid",
+      "floorId": "uuid",
+      "name": "Starbucks",
+      "nameI18n": {},
+      "category": "food",
+      "location": { "type": "Point", "coordinates": [34.79132, 32.07401] },
+      "polygon": null,
+      "metadata": { "phone": "+972-3-555-0200", "openingHours": "Daily 07:30–22:00" },
+      "isSearchable": true,
+      "isPromoted": false,
+      "sortOrder": 5,
+      "createdAt": "2026-07-02T12:00:00Z",
+      "updatedAt": "2026-07-02T12:00:00Z"
+    }
+  ],
+  "meta": { "requestId": "uuid", "timestamp": "2026-07-02T14:30:00Z" }
+}
+```
+
+**Errors:** `FLOOR_NOT_FOUND` (404)
+
+---
+
+## Points of Interest
+
+#### GET /pois/:id
+Get a single POI by UUID.
+
+**Auth:** None (public — Sprint 1A)
+
+**Response 200:**
+```json
+{
+  "data": {
+    "id": "uuid",
+    "venueId": "uuid",
+    "floorId": "uuid",
+    "name": "City Pharmacy",
+    "nameI18n": {},
+    "category": "medical",
+    "location": { "type": "Point", "coordinates": [34.79287, 32.07401] },
+    "polygon": null,
+    "metadata": { "phone": "+972-3-555-0300", "openingHours": "Sun–Thu 08:00–22:00" },
+    "isSearchable": true,
+    "isPromoted": false,
+    "sortOrder": 6,
+    "createdAt": "2026-07-02T12:00:00Z",
+    "updatedAt": "2026-07-02T12:00:00Z"
+  },
+  "meta": { "requestId": "uuid", "timestamp": "2026-07-02T14:30:00Z" }
+}
+```
+
+**Errors:** `POI_NOT_FOUND` (404)
+
+---
+
+## Health
+
+#### GET /health
+Check API and database connectivity. Used by load balancers and monitoring.
+
+**Auth:** None (public)
+
+**Response 200:**
+```json
+{
+  "status": "ok",
+  "info": { "database": { "status": "up" } },
+  "error": {},
+  "details": { "database": { "status": "up" } }
+}
+```
+
+**Response 503:** One or more health indicators are down.
+
+---
+
+## Legacy Venue Endpoints (Sprint 2+)
+
+> The following venue endpoints from the original API design are planned for Sprint 2 when authentication is implemented. They are **not yet implemented**.
+
+#### GET /venues (Sprint 2+ with auth and pagination)
+Will add: `cursor`, `limit`, `type` filter, `near[]` proximity filter. Auth will be required.
+
+---
+
+## Maps (Sprint 2+)
+
+> Not yet implemented. Planned for Sprint 2.
 
 #### GET /venues/:venueId/map-bundle
 Download the map bundle for a venue. The bundle includes navigation graph data and metadata for all floors.
@@ -191,7 +345,7 @@ Download the map bundle for a venue. The bundle includes navigation graph data a
         "floorId": "uuid",
         "level": 0,
         "name": "Ground Floor",
-        "svgUrl": "https://cdn.smartway.app/maps/uuid/floor-0/v3.svg",
+        "svgUrl": "https://cdn.navismart.app/maps/uuid/floor-0/v3.svg",
         "bounds": { "minLat": 32.08, "maxLat": 32.09, "minLng": 34.77, "maxLng": 34.78 },
         "graph": {
           "nodes": [ { "id": "uuid", "type": "poi", "lat": 32.085, "lng": 34.775, "poiId": "uuid" } ],
@@ -254,7 +408,9 @@ Get a single POI.
 
 ---
 
-## Navigation
+## Navigation (Sprint 2+)
+
+> Not yet implemented. Planned for Sprint 2.
 
 #### POST /navigation/route
 Compute a route between two points in a venue.
@@ -353,7 +509,9 @@ Update session status (end session or mark abandoned).
 
 ---
 
-## Positioning
+## Positioning (Sprint 2+)
+
+> Not yet implemented. Planned for Sprint 2.
 
 #### POST /positioning/locate
 Submit sensor scan data to receive a corrected indoor position.
@@ -393,7 +551,9 @@ Submit sensor scan data to receive a corrected indoor position.
 
 ---
 
-## Search
+## Search (Sprint 2+)
+
+> Not yet implemented. Planned for Sprint 2.
 
 #### GET /search
 Search for POIs across a venue.
@@ -430,7 +590,9 @@ When the NL search engine is active and an intent was parsed:
 
 ---
 
-## Analytics (Admin Only)
+## Analytics (Sprint 2+, Admin Only)
+
+> Not yet implemented. Planned for Sprint 2.
 
 #### GET /venues/:venueId/analytics/summary
 **Auth:** `VENUE_ADMIN` or `SUPER_ADMIN`
@@ -459,10 +621,10 @@ When the NL search engine is active and an intent was parsed:
 
 ---
 
-## WebSocket (Real-Time)
+## WebSocket (Sprint 2+, Real-Time)
 
 **Namespace:** `/navigation`
-**URL:** `wss://api.smartway.app/navigation`
+**URL:** `wss://api.navismart.app/navigation`
 **Auth:** Pass access token in `auth.token` during Socket.IO handshake.
 
 ### Client → Server Events
@@ -493,6 +655,7 @@ When the NL search engine is active and an intent was parsed:
 | `REFRESH_TOKEN_INVALID`       | 401  | Refresh token not found or already used       |
 | `FORBIDDEN`                   | 403  | Insufficient role or wrong venue              |
 | `VENUE_NOT_FOUND`             | 404  | Venue does not exist or access denied         |
+| `FLOOR_NOT_FOUND`             | 404  | Floor does not exist                          |
 | `POI_NOT_FOUND`               | 404  | POI does not exist in this venue              |
 | `SESSION_NOT_FOUND`           | 404  | Navigation session not found                  |
 | `EMAIL_ALREADY_EXISTS`        | 409  | Registration email already in use             |

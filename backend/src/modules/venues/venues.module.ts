@@ -1,10 +1,13 @@
 import { Module } from '@nestjs/common';
+import { VenuesController } from './venues.controller';
+import { VenuesService } from './venues.service';
+import { VenuesRepository } from './venues.repository';
+import { FloorsModule } from '../floors/floors.module';
 
-// Sprint 1: Implement venue and floor CRUD, venue settings, tenant context
 @Module({
-  imports: [],
-  controllers: [],
-  providers: [],
-  exports: [],
+  imports: [FloorsModule],
+  controllers: [VenuesController],
+  providers: [VenuesService, VenuesRepository],
+  exports: [VenuesService],
 })
 export class VenuesModule {}

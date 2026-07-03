@@ -29,8 +29,8 @@ psql $DATABASE_URL -c "SELECT pid, now() - pg_stat_activity.query_start AS durat
 
 ```bash
 # 1. List available backups (via cloud console or CLI)
-# AWS RDS: aws rds describe-db-snapshots --db-instance-identifier smartway-prod
-# GCP: gcloud sql backups list --instance=smartway-prod
+# AWS RDS: aws rds describe-db-snapshots --db-instance-identifier navismart-prod
+# GCP: gcloud sql backups list --instance=navismart-prod
 
 # 2. Create a new DB instance from the snapshot
 # Do NOT restore onto the existing production instance — restore to a new instance first

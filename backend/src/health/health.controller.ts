@@ -1,15 +1,21 @@
 import { Controller, Get } from '@nestjs/common';
-import { HealthCheck, HealthCheckService } from '@nestjs/terminus';
+import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { HealthCheck, HealthCheckService, TypeOrmHealthIndicator } from '@nestjs/terminus';
+import { Public } from '../common/decorators/public.decorator';
 
+@ApiTags('Health')
+@Public()
 @Controller('health')
 export class HealthController {
-  constructor(private readonly health: HealthCheckService) {}
+  constructor(
+    private readonly health: HealthCheckService,
+    private readonly db: TypeOrmHealthIndicator,
+  ) {}
 
+  @ApiOperation({ summary: 'API and database health check' })
   @Get()
   @HealthCheck()
   check() {
-    return this.health.check([
-      // Sprint 1: Add TypeOrmHealthIndicator and RedisHealthIndicator
-    ]);
+    return this.health.check([() => this.db.pingCheck('database')]);
   }
 }

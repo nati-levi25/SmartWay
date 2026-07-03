@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:smartway/app.dart';
+import 'package:smartway/core/di/injection.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -10,5 +11,7 @@ void main() async {
     DeviceOrientation.portraitDown,
   ]);
 
-  runApp(const SmartWayApp());
+  await configureDependencies();
+
+  runApp(const NaviSmartApp());
 }

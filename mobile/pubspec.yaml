@@ -1,5 +1,5 @@
 name: smartway
-description: "SmartWay Indoor Navigation — iOS & Android"
+description: "NaviSmart Indoor Navigation — iOS & Android"
 publish_to: none
 version: 0.1.0+1
 
@@ -17,6 +17,11 @@ dependencies:
 
   # Navigation
   go_router: ^14.6.2
+
+  # Map rendering
+  flutter_map: ^7.0.2
+  flutter_svg: ^2.0.10+1
+  latlong2: ^0.9.1
 
   # HTTP client
   dio: ^5.7.0

@@ -1,4 +1,4 @@
-# SmartWay — App Store Release Checklist
+# NaviSmart — App Store Release Checklist
 
 **Version:** 1.0
 **Date:** 2026-07-02
@@ -90,7 +90,7 @@ Use this checklist for every app release submitted to Apple App Store and Google
   - [ ] Contact info (email): "Email address" → "Account Management" → "Linked to user"
   - [ ] Usage data (navigation sessions): "Product Interaction" → "Analytics" → "Linked to user"
   - [ ] Crash data: "Crash Data" → "App Functionality" → "Not linked to user"
-- [ ] Privacy Policy URL live and accessible: `https://smartway.app/privacy`
+- [ ] Privacy Policy URL live and accessible: `https://navismart.app/privacy`
 - [ ] Privacy Policy updated to reflect any new data collected in this release
 - [ ] `PrivacyInfo.xcprivacy` manifest file present and lists all required reason API usage
 - [ ] Export Compliance: app does NOT include encryption beyond standard iOS system encryption → "No" for export compliance
@@ -99,8 +99,8 @@ Use this checklist for every app release submitted to Apple App Store and Google
 
 Verify all used permission strings are present and clearly explain why the permission is needed:
 
-- [ ] `NSBluetoothAlwaysUsageDescription` — "SmartWay uses Bluetooth to detect your indoor position using nearby beacons."
-- [ ] `NSLocationWhenInUseUsageDescription` — "SmartWay uses your location to show your position on the venue map and provide turn-by-turn directions."
+- [ ] `NSBluetoothAlwaysUsageDescription` — "NaviSmart uses Bluetooth to detect your indoor position using nearby beacons."
+- [ ] `NSLocationWhenInUseUsageDescription` — "NaviSmart uses your location to show your position on the venue map and provide turn-by-turn directions."
 - [ ] `NSLocationAlwaysAndWhenInUseUsageDescription` — only present if background location is requested (asset tracking venues only)
 - [ ] `NSUserNotificationsUsageDescription` (if using local notifications for arrival)
 

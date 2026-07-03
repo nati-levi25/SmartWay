@@ -1,7 +1,7 @@
 {
-  "name": "smartway-database",
+  "name": "navismart-database",
   "version": "0.1.0",
-  "description": "SmartWay database migrations and seeds",
+  "description": "NaviSmart database migrations and seeds",
   "private": true,
   "scripts": {
     "migrate": "ts-node ./node_modules/typeorm/cli migration:run -d data-source.ts",

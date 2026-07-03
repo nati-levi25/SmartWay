@@ -1,10 +1,14 @@
 import { ArgumentsHost, HttpException, HttpStatus } from '@nestjs/common';
 import { AllExceptionsFilter } from './all-exceptions.filter';
 
-const makeHost = (responseMock: { status: jest.Mock; json: jest.Mock }): ArgumentsHost =>
+const makeHost = (
+  responseMock: { status: jest.Mock; json: jest.Mock },
+  requestMock: Record<string, unknown> = {},
+): ArgumentsHost =>
   ({
     switchToHttp: jest.fn().mockReturnValue({
       getResponse: jest.fn().mockReturnValue(responseMock),
+      getRequest: jest.fn().mockReturnValue(requestMock),
     }),
   }) as unknown as ArgumentsHost;
 

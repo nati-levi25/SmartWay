@@ -1,6 +1,6 @@
 # /review
 
-Run a structured code review against SmartWay's engineering standards. Use this before requesting a peer review or before merging a PR.
+Run a structured code review against NaviSmart's engineering standards. Use this before requesting a peer review or before merging a PR.
 
 ## Usage
 

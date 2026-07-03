@@ -1,4 +1,4 @@
-# SmartWay — Product Requirements Document
+# NaviSmart — Product Requirements Document
 
 **Version:** 1.0
 **Date:** 2026-07-02
@@ -8,9 +8,9 @@
 
 ## 1. Executive Summary
 
-SmartWay is a commercial indoor navigation platform that enables real-time turn-by-turn wayfinding inside large venues — shopping malls, hospitals, universities, and airports. The platform consists of a consumer-facing mobile app (iOS and Android), a venue management admin portal, and a backend API that connects them.
+NaviSmart is a commercial indoor navigation platform that enables real-time turn-by-turn wayfinding inside large venues — shopping malls, hospitals, universities, and airports. The platform consists of a consumer-facing mobile app (iOS and Android), a venue management admin portal, and a backend API that connects them.
 
-The product addresses a universal problem: large venues are disorienting, and visitors regularly fail to find their destination, leading to lost sales, missed appointments, and poor visitor experience. SmartWay gives venue operators a direct tool to improve visitor outcomes, increase dwell time in commercial venues, and reduce the load on physical information desks.
+The product addresses a universal problem: large venues are disorienting, and visitors regularly fail to find their destination, leading to lost sales, missed appointments, and poor visitor experience. NaviSmart gives venue operators a direct tool to improve visitor outcomes, increase dwell time in commercial venues, and reduce the load on physical information desks.
 
 ---
 
@@ -33,7 +33,7 @@ Venue operators have no scalable solution for indoor wayfinding. Physical inform
 ## 3. Target Users
 
 ### Primary: Venue Visitors (End Users)
-Shoppers, patients, students, and travelers using the SmartWay mobile app to navigate indoors.
+Shoppers, patients, students, and travelers using the NaviSmart mobile app to navigate indoors.
 
 **Segments:**
 - **Mall shoppers:** Motivated by finding stores, amenities, and promotions. Time-sensitive; do not want to read long instructions.
@@ -42,7 +42,7 @@ Shoppers, patients, students, and travelers using the SmartWay mobile app to nav
 - **Airport travelers:** Time-critical, often stressed. Need fast, reliable wayfinding to gates, lounges, services.
 
 ### Secondary: Venue Administrators
-Operations managers, facilities managers, and IT administrators who manage the venue's SmartWay configuration via the admin portal.
+Operations managers, facilities managers, and IT administrators who manage the venue's NaviSmart configuration via the admin portal.
 
 **Responsibilities:**
 - Upload and maintain floor plans
@@ -138,10 +138,10 @@ The mobile app and admin portal support English, Arabic (RTL), and Hebrew (RTL) 
 Hospital administrators can register mobile assets (wheelchairs, IV poles, medical equipment) with BLE beacon tags. The admin portal shows a live map of asset locations. Asset last-seen time and floor are stored.
 
 **P3.2 — Partner REST API**
-SmartWay exposes a versioned REST API for venue management systems, hospital information systems, and CMS platforms to query venue data, POIs, and aggregated analytics.
+NaviSmart exposes a versioned REST API for venue management systems, hospital information systems, and CMS platforms to query venue data, POIs, and aggregated analytics.
 
 **P3.3 — Flutter SDK for White-Label Partners**
-A documented Flutter package (`smartway_sdk`) published to pub.dev allows partners to embed SmartWay navigation in their own apps with custom branding.
+A documented Flutter package (`navismart_sdk`) published to pub.dev allows partners to embed NaviSmart navigation in their own apps with custom branding.
 
 **P3.4 — BLE Beacon Management**
 The admin portal includes a beacon management interface: register beacons (UUID, major, minor), assign to floor zones, and view signal quality reports.

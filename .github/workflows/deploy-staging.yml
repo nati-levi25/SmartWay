@@ -23,7 +23,7 @@ jobs:
           docker build \
             -f infrastructure/docker/backend.Dockerfile \
             --target production \
-            -t smartway-backend:staging-${{ github.sha }} \
+            -t navismart-backend:staging-${{ github.sha }} \
             ./backend
 
       - name: Build admin Docker image
@@ -31,7 +31,7 @@ jobs:
           docker build \
             -f infrastructure/docker/admin.Dockerfile \
             --target production \
-            -t smartway-admin:staging-${{ github.sha }} \
+            -t navismart-admin:staging-${{ github.sha }} \
             ./admin
 
       # Sprint 1: Add steps to:
@@ -45,4 +45,4 @@ jobs:
         run: |
           echo "Images built for commit ${{ github.sha }}"
           echo "Cloud deployment to be configured in Sprint 1"
-          echo "Target: staging.smartway.app"
+          echo "Target: staging.navismart.app"

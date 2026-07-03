@@ -1,4 +1,4 @@
-# SmartWay — System Architecture
+# NaviSmart — System Architecture
 
 **Version:** 1.0
 **Date:** 2026-07-02
@@ -9,7 +9,7 @@
 
 ## 1. System Overview
 
-SmartWay is a multi-tenant indoor navigation platform. Three surfaces (Flutter mobile app, Next.js admin portal, partner REST API) are served by a single NestJS backend and a shared PostgreSQL + PostGIS data layer.
+NaviSmart is a multi-tenant indoor navigation platform. Three surfaces (Flutter mobile app, Next.js admin portal, partner REST API) are served by a single NestJS backend and a shared PostgreSQL + PostGIS data layer.
 
 ```
 ┌──────────────────────────────────────────────────────────────────┐
@@ -199,7 +199,7 @@ Request authentication:
 OAuth2 (Google, Apple):
   → Verify ID token with provider's public key
   → Look up or create user by provider sub
-  → Issue SmartWay access_token + refresh_token (same flow as above)
+  → Issue NaviSmart access_token + refresh_token (same flow as above)
 ```
 
 ---
@@ -247,3 +247,4 @@ ADRs for significant decisions are stored in `docs/adr/`. Current ADRs:
 | ADR-003 | Store indoor coordinates as WGS84 PostGIS    | Accepted |
 | ADR-004 | Use BullMQ over direct Redis pub/sub for jobs| Accepted |
 | ADR-005 | BLoC pattern for Flutter state management    | Accepted |
+| ADR-006 | Use SVG as the floor plan file format        | Accepted |

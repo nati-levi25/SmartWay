@@ -1,4 +1,4 @@
-# SmartWay — Deployment Guide
+# NaviSmart — Deployment Guide
 
 **Version:** 1.0
 **Date:** 2026-07-02
@@ -30,8 +30,8 @@
 
 ```bash
 # 1. Clone the repository
-git clone git@github.com:your-org/smartway.git
-cd smartway
+git clone git@github.com:your-org/navismart.git
+cd navismart
 
 # 2. Copy environment file
 cp .env.example .env.development
@@ -92,6 +92,21 @@ docker compose down
 
 All configuration is via environment variables. Never commit secrets.
 
+### Env File Strategy
+
+The backend resolves env files in priority order (first match wins):
+
+| Priority | Path | Purpose |
+|----------|------|---------|
+| 1 | `backend/.env.<NODE_ENV>` | Developer-local backend-specific overrides |
+| 2 | `.env.<NODE_ENV>` | **Primary local dev file** — copy from `.env.example` at repo root |
+| 3 | `backend/.env` | Local generic fallback |
+| 4 | `.env` | Repo-root generic fallback |
+
+**Normal workflow:** copy `.env.example` to `.env.development` at the **repository root**. No file is needed inside `backend/` unless you want to override a specific variable for a single service.
+
+Do not symlink or copy the root env file into `backend/`. The backend's `ConfigModule` resolves both `backend/`-relative and `../`-relative paths automatically.
+
 ### Required Variables
 
 ```bash
@@ -108,7 +123,7 @@ JWT_PUBLIC_KEY="-----BEGIN PUBLIC KEY-----\n..."
 REFRESH_TOKEN_SECRET=<64 random hex bytes>
 
 # ── Object Storage (S3-compatible) ────────────────────────────────
-S3_BUCKET=smartway-floor-plans-<env>
+S3_BUCKET=navismart-floor-plans-<env>
 S3_REGION=us-east-1
 S3_ACCESS_KEY_ID=<key>
 S3_SECRET_ACCESS_KEY=<secret>
@@ -128,7 +143,7 @@ LOG_LEVEL=info                     # debug | info | warn | error
 # ── Application ───────────────────────────────────────────────────
 NODE_ENV=production                # development | staging | production
 PORT=3001
-CORS_ORIGINS=https://admin.smartway.app,https://app.smartway.app
+CORS_ORIGINS=https://admin.navismart.app,https://app.navismart.app
 ```
 
 ### Secrets Management (Staging and Production)
@@ -155,9 +170,9 @@ Staging deploys automatically when code is merged to `main`.
 
 ### Staging URLs
 
-- API: `https://api.staging.smartway.app`
-- Admin portal: `https://admin.staging.smartway.app`
-- Health check: `https://api.staging.smartway.app/api/v1/health`
+- API: `https://api.staging.navismart.app`
+- Admin portal: `https://admin.staging.navismart.app`
+- Health check: `https://api.staging.navismart.app/api/v1/health`
 
 ---
 
@@ -251,7 +266,7 @@ npm run migration:generate -- --name=add_poi_promotions
 ./scripts/rollback.sh backend v1.2.3-sha
 
 # Confirm the rollback deployed successfully
-curl https://api.smartway.app/api/v1/health
+curl https://api.navismart.app/api/v1/health
 ```
 
 ### Database Rollback
@@ -291,9 +306,9 @@ Returns `503` with the failing component identified if database or Redis is unre
 ### Key Dashboards
 
 - API error rate and latency: infrastructure monitoring dashboard (Grafana or cloud-native)
-- Application errors: Sentry project — `smartway-backend`
-- Flutter crashes: Sentry project — `smartway-mobile`
-- Admin portal errors: Sentry project — `smartway-admin`
+- Application errors: Sentry project — `navismart-backend`
+- Flutter crashes: Sentry project — `navismart-mobile`
+- Admin portal errors: Sentry project — `navismart-admin`
 
 ### Alerts
 

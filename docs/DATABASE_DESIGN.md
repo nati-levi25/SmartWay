@@ -1,4 +1,4 @@
-# SmartWay — Database Design
+# NaviSmart — Database Design
 
 **Version:** 1.0
 **Date:** 2026-07-02
@@ -67,17 +67,21 @@ CREATE TABLE floors (
   level            SMALLINT NOT NULL,         -- 0=ground, negative=basement, positive=upper
   name             TEXT NOT NULL,             -- "Ground Floor", "Level 2"
   name_i18n        JSONB NOT NULL DEFAULT '{}',
+  floor_plan_url   TEXT,                      -- Sprint 1 interim: path to static SVG ("/static/floor-plans/..."). Replaced by floor_plan_versions FK in Sprint 2.
   bounds           GEOMETRY(Polygon, 4326),   -- floor boundary polygon
   altitude_m       NUMERIC(6, 2),             -- altitude above sea level for barometer calibration
   is_active        BOOLEAN NOT NULL DEFAULT true,
   sort_order       SMALLINT NOT NULL DEFAULT 0,
   created_at       TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at       TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  deleted_at       TIMESTAMPTZ,
   UNIQUE (venue_id, level)
 );
 
 CREATE INDEX idx_floors_venue_id ON floors (venue_id) WHERE is_active = true;
 ```
+
+> **Sprint 1 Note:** `floor_plan_url` is a temporary column added for Sprint 1. It stores a direct path to a statically-served SVG file. In Sprint 2, when `floor_plan_versions` is introduced to support versioned map bundles, `floor_plan_url` will be migrated to reference the active version record and will be dropped from this table in a separate additive migration cycle.
 
 ---
 
@@ -378,6 +382,12 @@ Examples:
 - `20260702120000_create_venues_floors_pois.ts`
 - `20260715090000_add_pois_full_text_search_index.ts`
 - `20260801140000_add_analytics_daily_summaries.ts`
+
+### Applied Migrations
+
+| File | Sprint | Tables Created |
+|------|--------|----------------|
+| `20260702120000_create_venues_floors_pois.ts` | 1A | `venues`, `floors`, `pois` |
 
 ### Rules
 1. Migrations are additive. Dropping a column requires: add new → backfill → app stop referencing old → drop old (separate migration, separate deploy).

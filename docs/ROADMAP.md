@@ -1,4 +1,4 @@
-# SmartWay — Product Roadmap
+# NaviSmart — Product Roadmap
 
 **Version:** 1.0
 **Date:** 2026-07-02
@@ -12,7 +12,7 @@ This roadmap reflects current planning. Timelines are targets, not commitments. 
 ## Strategic Pillars
 
 1. **Navigate** — Best-in-class indoor routing accuracy and reliability across all supported venue types.
-2. **Operate** — Give venue operators complete self-service control over their SmartWay deployment.
+2. **Operate** — Give venue operators complete self-service control over their NaviSmart deployment.
 3. **Engage** — Turn navigation sessions into commercial value through analytics, promotions, and integrations.
 4. **Scale** — Build the infrastructure and partner ecosystem to support 100+ venues.
 
@@ -132,7 +132,7 @@ This roadmap reflects current planning. Timelines are targets, not commitments. 
 - [ ] Rate limiting and API key management in admin portal
 
 ### Flutter SDK (White-Label)
-- [ ] `smartway_sdk` package on pub.dev
+- [ ] `navismart_sdk` package on pub.dev
 - [ ] Embeddable navigation widget with custom branding
 - [ ] SDK documentation and integration guide
 - [ ] Sample partner app
@@ -154,7 +154,7 @@ This roadmap reflects current planning. Timelines are targets, not commitments. 
 
 ## Phase 4 — Intelligence (Q2 2027)
 
-**Goal:** Differentiate SmartWay through ML-powered features that improve accuracy, relevance, and commercial performance.
+**Goal:** Differentiate NaviSmart through ML-powered features that improve accuracy, relevance, and commercial performance.
 
 ### Natural Language Search
 - [ ] LLM-powered query parsing (Claude Haiku for speed, Sonnet fallback)

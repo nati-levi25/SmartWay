@@ -6,14 +6,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-SmartWay is a commercial indoor navigation platform for enterprise venues — malls, hospitals, universities, and airports. The platform delivers real-time turn-by-turn indoor navigation, asset tracking, and venue analytics through a Flutter mobile app, a NestJS backend API, and a Next.js admin portal.
+NaviSmart is a commercial indoor navigation platform for enterprise venues — malls, hospitals, universities, and airports. The platform delivers real-time turn-by-turn indoor navigation, asset tracking, and venue analytics through a Flutter mobile app, a NestJS backend API, and a Next.js admin portal.
 
 ---
 
 ## Repository Structure
 
 ```
-smartway/
+navismart/
 ├── mobile/          # Flutter app — iOS & Android
 ├── backend/         # NestJS API — REST + WebSocket
 ├── admin/           # Next.js admin portal

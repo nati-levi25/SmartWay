@@ -173,7 +173,7 @@ Exceeded limits return 429 with `Retry-After` header in seconds.
 ### cURL
 
 ```bash
-curl -X POST https://api.smartway.app/api/v1/[resource] \
+curl -X POST https://api.navismart.app/api/v1/[resource] \
   -H "Authorization: Bearer <access_token>" \
   -H "Content-Type: application/json" \
   -d '{

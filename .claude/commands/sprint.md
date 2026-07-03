@@ -1,6 +1,6 @@
 # /sprint
 
-Sprint planning, task breakdown, and progress tracking for SmartWay engineering.
+Sprint planning, task breakdown, and progress tracking for NaviSmart engineering.
 
 ## Usage
 

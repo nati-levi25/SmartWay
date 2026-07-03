@@ -1,6 +1,6 @@
 # /release
 
-Execute the SmartWay release process. This command guides the full release from staging verification to production deployment and app store submission.
+Execute the NaviSmart release process. This command guides the full release from staging verification to production deployment and app store submission.
 
 ## Usage
 
@@ -75,7 +75,7 @@ Run the full QA checklist from `.claude/agents/qa-lead.md` against the staging e
    cd scripts && ./smoke-test.sh production
    ```
 
-6. Verify health endpoint: `GET https://api.smartway.app/api/v1/health` returns `status: ok`.
+6. Verify health endpoint: `GET https://api.navismart.app/api/v1/health` returns `status: ok`.
 
 ### Database Migrations
 Migrations run automatically as part of the deployment pipeline. If migrations fail:

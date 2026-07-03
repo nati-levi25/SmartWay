@@ -1,8 +1,15 @@
-import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:smartway/core/di/injection.dart';
+import 'package:smartway/features/venue/bloc/venue_map_bloc.dart';
+import 'package:smartway/features/venue/data/repositories/venue_repository.dart';
+import 'package:smartway/features/venue/ui/screens/venue_list_screen.dart';
+import 'package:smartway/features/venue/ui/screens/venue_map_screen.dart';
 
 abstract final class AppRoutes {
   static const home = '/';
+  static const venueMapPattern = '/venues/:venueId/map';
+  static String venueMap(String venueId) => '/venues/$venueId/map';
 }
 
 abstract final class AppRouter {
@@ -12,34 +19,19 @@ abstract final class AppRouter {
     routes: [
       GoRoute(
         path: AppRoutes.home,
-        builder: (final context, final state) => const _PlaceholderScreen(),
+        builder: (final context, final state) => const VenueListScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.venueMapPattern,
+        builder: (final context, final state) {
+          final venueId = state.pathParameters['venueId']!;
+          return BlocProvider(
+            create: (_) =>
+                VenueMapBloc(venueRepository: getIt<VenueRepository>()),
+            child: VenueMapScreen(venueId: venueId),
+          );
+        },
       ),
     ],
-  );
-}
-
-class _PlaceholderScreen extends StatelessWidget {
-  const _PlaceholderScreen();
-
-  @override
-  Widget build(final BuildContext context) => Scaffold(
-    body: Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Text(
-            'SmartWay',
-            style: Theme.of(context).textTheme.headlineLarge,
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'Sprint 0 — Foundation',
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: Theme.of(context).colorScheme.outline,
-            ),
-          ),
-        ],
-      ),
-    ),
   );
 }

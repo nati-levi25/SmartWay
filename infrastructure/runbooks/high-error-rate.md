@@ -57,7 +57,7 @@ redis-cli -u $REDIS_URL ping
 
 ```bash
 # Check container memory usage
-docker stats smartway_backend
+docker stats navismart_backend
 
 # Temporary fix: restart the container to clear memory
 docker compose restart backend

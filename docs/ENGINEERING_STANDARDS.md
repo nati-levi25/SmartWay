@@ -1,8 +1,8 @@
-# SmartWay — Engineering Standards
+# NaviSmart — Engineering Standards
 
 **Version:** 1.0
 **Date:** 2026-07-02
-**Scope:** All SmartWay engineering teams — backend, mobile, admin, infrastructure
+**Scope:** All NaviSmart engineering teams — backend, mobile, admin, infrastructure
 
 These standards are non-negotiable. They exist to keep three concurrent codebases (NestJS, Flutter, Next.js) consistent, reviewable, and maintainable as the team grows. "We were in a hurry" is not an exception.
 

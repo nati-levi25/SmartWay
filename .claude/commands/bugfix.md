@@ -1,6 +1,6 @@
 # /bugfix
 
-Structured workflow for investigating, fixing, and verifying a bug in SmartWay. This command prevents the common trap of jumping to a fix before understanding the root cause.
+Structured workflow for investigating, fixing, and verifying a bug in NaviSmart. This command prevents the common trap of jumping to a fix before understanding the root cause.
 
 ## Usage
 

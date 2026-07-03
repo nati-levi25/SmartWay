@@ -19,20 +19,20 @@
 git log --oneline -10
 
 # 2. Pull the previous Docker image from the registry
-docker pull your-registry/smartway-backend:<previous-sha>
+docker pull your-registry/navismart-backend:<previous-sha>
 
 # 3. Stop the current backend container
-docker stop smartway_backend
+docker stop navismart_backend
 
 # 4. Start with the previous image
 docker run -d \
-  --name smartway_backend \
+  --name navismart_backend \
   --env-file .env.production \
   -p 3001:3001 \
-  your-registry/smartway-backend:<previous-sha>
+  your-registry/navismart-backend:<previous-sha>
 
 # 5. Verify health
-curl https://api.smartway.app/api/v1/health
+curl https://api.navismart.app/api/v1/health
 
 # In cloud (ECS/Cloud Run): use the cloud console to redeploy the previous revision
 ```
@@ -59,9 +59,9 @@ cd backend && npm run migration:revert
 # In cloud: redeploy the previous admin image version
 # Locally (for testing):
 docker run -d \
-  --name smartway_admin \
+  --name navismart_admin \
   -p 3000:3000 \
-  your-registry/smartway-admin:<previous-sha>
+  your-registry/navismart-admin:<previous-sha>
 ```
 
 ## Mobile App Rollback
