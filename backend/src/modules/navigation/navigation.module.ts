@@ -1,10 +1,20 @@
 import { Module } from '@nestjs/common';
+import { FloorsModule } from '../floors/floors.module';
+import { NavigationEdgeRepository } from './navigation-edge.repository';
+import { NavigationNodeRepository } from './navigation-node.repository';
+import { NavigationController } from './navigation.controller';
+import { NavigationService } from './navigation.service';
+import { PathfindingService } from './pathfinding.service';
 
-// Sprint 2: Implement graph management, route computation, WebSocket gateway
 @Module({
-  imports: [],
-  controllers: [],
-  providers: [],
-  exports: [],
+  imports: [FloorsModule],
+  controllers: [NavigationController],
+  providers: [
+    NavigationService,
+    NavigationNodeRepository,
+    NavigationEdgeRepository,
+    PathfindingService,
+  ],
+  exports: [NavigationService],
 })
 export class NavigationModule {}

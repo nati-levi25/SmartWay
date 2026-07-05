@@ -2,7 +2,7 @@
 
 **Version:** v1
 **Base URL:** `https://api.navismart.app/api/v1`
-**Date:** 2026-07-02
+**Date:** 2026-07-03
 
 All endpoints require `Content-Type: application/json`. All timestamps are ISO 8601 UTC. All IDs are UUIDs.
 
@@ -245,6 +245,7 @@ List all active POIs on a floor, ordered by `sort_order` ascending.
       "isSearchable": true,
       "isPromoted": false,
       "sortOrder": 5,
+      "navigationNodeId": "f1b00005-0005-4000-8000-000000000005",
       "createdAt": "2026-07-02T12:00:00Z",
       "updatedAt": "2026-07-02T12:00:00Z"
     }
@@ -252,6 +253,8 @@ List all active POIs on a floor, ordered by `sort_order` ascending.
   "meta": { "requestId": "uuid", "timestamp": "2026-07-02T14:30:00Z" }
 }
 ```
+
+`navigationNodeId` is `null` for POIs that have no corresponding navigation node. Flutter uses this field as `toNodeId` when requesting a route.
 
 **Errors:** `FLOOR_NOT_FOUND` (404)
 
@@ -280,6 +283,7 @@ Get a single POI by UUID.
     "isSearchable": true,
     "isPromoted": false,
     "sortOrder": 6,
+    "navigationNodeId": "f1b00006-0006-4000-8000-000000000006",
     "createdAt": "2026-07-02T12:00:00Z",
     "updatedAt": "2026-07-02T12:00:00Z"
   },
@@ -408,104 +412,92 @@ Get a single POI.
 
 ---
 
-## Navigation (Sprint 2+)
+## Navigation
 
-> Not yet implemented. Planned for Sprint 2.
+#### GET /floors/:id/origin-nodes
+List the selectable origin nodes for a floor. The Flutter app presents these to the user as "Where are you starting from?"
 
-#### POST /navigation/route
-Compute a route between two points in a venue.
+**Auth:** None (public)
 
-**Auth:** Required
-
-**Request:**
+**Response 200:**
 ```json
 {
-  "venueId": "uuid",
-  "from": {
-    "type": "poi",
-    "poiId": "uuid"
-  },
-  "to": {
-    "type": "poi",
-    "poiId": "uuid"
-  },
-  "options": {
-    "accessibleOnly": false,
-    "optimize": "distance"
-  }
+  "data": [
+    {
+      "id": "f1b00001-0001-4000-8000-000000000001",
+      "nodeType": "entrance",
+      "poiId": "e1a00001-0001-4e2a-9b3c-f8d2a5c7e901",
+      "label": "Main Entrance",
+      "lat": 32.07338,
+      "lng": 34.7921,
+      "isOrigin": true,
+      "isAccessible": true
+    },
+    {
+      "id": "f1b00021-0021-4000-8000-000000000021",
+      "nodeType": "entrance",
+      "poiId": null,
+      "label": "Parking Entrance",
+      "lat": 32.07401,
+      "lng": 34.7911,
+      "isOrigin": true,
+      "isAccessible": true
+    }
+  ],
+  "meta": { "requestId": "uuid", "timestamp": "2026-07-03T14:30:00Z" },
+  "error": null
 }
 ```
 
-`from` and `to` can be:
-- `{ "type": "poi", "poiId": "uuid" }` — route from/to a POI
-- `{ "type": "coordinates", "lat": 32.085, "lng": 34.775, "floorId": "uuid" }` — route from/to coordinates
+`nodeType` is one of: `entrance | exit | shop | junction | restroom | atm | elevator | escalator | stairs`
+
+**Errors:** `FLOOR_NOT_FOUND` (404)
+
+---
+
+#### GET /floors/:id/route
+Compute a walking route between two navigation nodes on a floor using Dijkstra's algorithm.
+
+**Auth:** None (public)
+
+**Query params:**
+- `fromNodeId` (required) — UUID of the origin navigation node (obtained from `/origin-nodes`)
+- `toNodeId` (required) — UUID of the destination navigation node (obtained from POI's `navigationNodeId` field)
 
 **Response 200:**
 ```json
 {
   "data": {
-    "distance_m": 234.5,
-    "estimated_seconds": 195,
-    "isAccessible": false,
-    "segments": [
-      {
-        "floorId": "uuid",
-        "floorLevel": 0,
-        "floorName": "Ground Floor",
-        "path": [ { "lat": 32.085, "lng": 34.775 }, { "lat": 32.086, "lng": 34.776 } ],
-        "instructions": [
-          { "type": "start", "text": "Start at Starbucks" },
-          { "type": "turn_left", "text": "Turn left at the fountain", "distance_m": 45 },
-          { "type": "elevator", "text": "Take elevator to Level 1", "targetFloorId": "uuid" },
-          { "type": "arrive", "text": "You have arrived at Zara" }
-        ]
-      }
+    "fromNodeId": "f1b00001-0001-4000-8000-000000000001",
+    "toNodeId": "f1b00006-0006-4000-8000-000000000006",
+    "distanceMeters": 143,
+    "path": [
+      { "lat": 32.07338, "lng": 34.7921 },
+      { "lat": 32.07350, "lng": 34.7921 },
+      { "lat": 32.07401, "lng": 34.7921 },
+      { "lat": 32.07401, "lng": 34.79287 }
     ]
-  }
+  },
+  "meta": { "requestId": "uuid", "timestamp": "2026-07-03T14:30:00Z" },
+  "error": null
 }
 ```
 
-**Errors:** `VENUE_NOT_FOUND` (404), `POI_NOT_FOUND` (404), `ROUTE_UNREACHABLE` (422), `MAP_NOT_PUBLISHED` (422)
+`path` is an ordered array of `{lat, lng}` waypoints from origin to destination. Flutter draws a polyline through these points on the floor plan.
+
+**Errors:** `FLOOR_NOT_FOUND` (404), `NODE_NOT_FOUND` (404), `ROUTE_NOT_FOUND` (404), `ROUTE_SAME_ORIGIN_DESTINATION` (400), `VALIDATION_ERROR` (400)
 
 ---
+
+### Navigation Sessions (Sprint 3+)
+
+> Not yet implemented.
 
 #### POST /navigation/sessions
-Start a navigation session. Required for analytics and personalization.
-
-**Auth:** Required (or anonymous with session token)
-
-**Request:**
-```json
-{
-  "venueId": "uuid",
-  "originPoiId": "uuid",
-  "destinationPoiId": "uuid",
-  "routeSnapshot": { /* route object from /navigation/route */ }
-}
-```
-
-**Response 201:**
-```json
-{
-  "data": { "sessionId": "uuid", "startedAt": "2026-07-02T14:30:00Z" }
-}
-```
-
----
+Start a navigation session for analytics and personalization.
 
 #### PATCH /navigation/sessions/:sessionId
-Update session status (end session or mark abandoned).
-
-**Auth:** Required
-
-**Request:**
-```json
-{ "status": "completed" }
-```
-
-`status` must be `completed` or `abandoned`.
-
-**Response 200:** Updated session object.
+End or abandon a session.
 
 ---
 
@@ -660,6 +652,9 @@ When the NL search engine is active and an intent was parsed:
 | `SESSION_NOT_FOUND`           | 404  | Navigation session not found                  |
 | `EMAIL_ALREADY_EXISTS`        | 409  | Registration email already in use             |
 | `ACCOUNT_LOCKED`              | 423  | Too many failed login attempts                |
+| `NODE_NOT_FOUND`              | 404  | Navigation node does not exist on this floor  |
+| `ROUTE_NOT_FOUND`             | 404  | No navigable path between these nodes         |
+| `ROUTE_SAME_ORIGIN_DESTINATION` | 400 | Origin and destination are the same node     |
 | `ROUTE_UNREACHABLE`           | 422  | No path exists between origin and destination |
 | `MAP_NOT_PUBLISHED`           | 422  | Venue map not yet published                   |
 | `POSITIONING_UNAVAILABLE`     | 503  | Fingerprint data not available for this venue |

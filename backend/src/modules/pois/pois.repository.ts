@@ -15,6 +15,7 @@ interface PoiRow {
   is_searchable: boolean;
   is_promoted: boolean;
   sort_order: number;
+  navigation_node_id: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -32,9 +33,11 @@ const POI_SELECT = `
     p.is_searchable,
     p.is_promoted,
     p.sort_order,
+    n.id AS navigation_node_id,
     p.created_at,
     p.updated_at
   FROM pois p
+  LEFT JOIN navigation_nodes n ON n.poi_id = p.id
   WHERE p.deleted_at IS NULL
 `;
 
@@ -51,6 +54,7 @@ function toDto(row: PoiRow): PoiResponseDto {
   dto.isSearchable = row.is_searchable;
   dto.isPromoted = row.is_promoted;
   dto.sortOrder = Number(row.sort_order);
+  dto.navigationNodeId = row.navigation_node_id;
   dto.createdAt = row.created_at;
   dto.updatedAt = row.updated_at;
   return dto;

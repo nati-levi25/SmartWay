@@ -56,6 +56,9 @@ export class PoiResponseDto {
   @ApiProperty({ example: 5 })
   sortOrder: number;
 
+  @ApiProperty({ example: 'f1b00001-0001-4000-8000-000000000001', nullable: true })
+  navigationNodeId: string | null;
+
   @ApiProperty({ example: '2026-07-02T12:00:00.000Z' })
   createdAt: string;
 

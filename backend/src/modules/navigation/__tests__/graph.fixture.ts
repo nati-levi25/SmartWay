@@ -1,0 +1,109 @@
+/**
+ * Demo graph fixture for connectivity and pathfinding tests.
+ * Mirrors the graph built by database/seeds/dev/graph-builder.ts.
+ * Update both files if the demo graph topology changes.
+ */
+
+import { GraphEdge, GraphNode } from '../pathfinding.service';
+
+// Navigation node IDs (match NAV_NODE_IDS in graph-builder.ts)
+export const N = {
+  MAIN_ENTRANCE: 'f1b00001-0001-4000-8000-000000000001',
+  NORTH_EXIT: 'f1b00002-0002-4000-8000-000000000002',
+  INFO_DESK: 'f1b00003-0003-4000-8000-000000000003',
+  FOOD_COURT: 'f1b00004-0004-4000-8000-000000000004',
+  STARBUCKS: 'f1b00005-0005-4000-8000-000000000005',
+  CITY_PHARMACY: 'f1b00006-0006-4000-8000-000000000006',
+  IZONE: 'f1b00007-0007-4000-8000-000000000007',
+  MODE_FASHION: 'f1b00008-0008-4000-8000-000000000008',
+  RESTROOMS_WEST: 'f1b00009-0009-4000-8000-000000000009',
+  RESTROOMS_EAST: 'f1b00010-0010-4000-8000-000000000010',
+  ATM: 'f1b00011-0011-4000-8000-000000000011',
+  ELEVATOR: 'f1b00012-0012-4000-8000-000000000012',
+  JCT_SPINE_SOUTH: 'f1b00013-0013-4000-8000-000000000013',
+  JCT_SPINE_FOOD: 'f1b00014-0014-4000-8000-000000000014',
+  JCT_SPINE_NORTH: 'f1b00015-0015-4000-8000-000000000015',
+  JCT_WEST: 'f1b00016-0016-4000-8000-000000000016',
+  JCT_EAST: 'f1b00017-0017-4000-8000-000000000017',
+  JCT_SW: 'f1b00018-0018-4000-8000-000000000018',
+  JCT_SE: 'f1b00019-0019-4000-8000-000000000019',
+  JCT_ATM: 'f1b00020-0020-4000-8000-000000000020',
+  PARKING_ENTRANCE: 'f1b00021-0021-4000-8000-000000000021',
+} as const;
+
+export const ORIGIN_NODE_IDS: string[] = [N.MAIN_ENTRANCE, N.NORTH_EXIT, N.PARKING_ENTRANCE];
+
+export const POI_NODE_IDS: string[] = [
+  N.MAIN_ENTRANCE,
+  N.NORTH_EXIT,
+  N.INFO_DESK,
+  N.FOOD_COURT,
+  N.STARBUCKS,
+  N.CITY_PHARMACY,
+  N.IZONE,
+  N.MODE_FASHION,
+  N.RESTROOMS_WEST,
+  N.RESTROOMS_EAST,
+  N.ATM,
+  N.ELEVATOR,
+];
+
+function node(id: string, lat: number, lng: number): GraphNode {
+  return { id, lat, lng };
+}
+
+function edge(fromNodeId: string, toNodeId: string, distanceMeters: number): GraphEdge {
+  return { fromNodeId, toNodeId, distanceMeters, isBidirectional: true };
+}
+
+export const DEMO_NODES: GraphNode[] = [
+  node(N.MAIN_ENTRANCE, 32.07338, 34.7921),
+  node(N.NORTH_EXIT, 32.07463, 34.7921),
+  node(N.INFO_DESK, 32.07401, 34.7921),
+  node(N.FOOD_COURT, 32.07444, 34.7921),
+  node(N.STARBUCKS, 32.07401, 34.79132),
+  node(N.CITY_PHARMACY, 32.07401, 34.79287),
+  node(N.IZONE, 32.07375, 34.79287),
+  node(N.MODE_FASHION, 32.0737, 34.79132),
+  node(N.RESTROOMS_WEST, 32.07401, 34.79117),
+  node(N.RESTROOMS_EAST, 32.07401, 34.79303),
+  node(N.ATM, 32.07355, 34.79179),
+  node(N.ELEVATOR, 32.07401, 34.7925),
+  node(N.JCT_SPINE_SOUTH, 32.0735, 34.7921),
+  node(N.JCT_SPINE_FOOD, 32.0743, 34.7921),
+  node(N.JCT_SPINE_NORTH, 32.07456, 34.7921),
+  node(N.JCT_WEST, 32.07401, 34.79149),
+  node(N.JCT_EAST, 32.07401, 34.79265),
+  node(N.JCT_SW, 32.07375, 34.79149),
+  node(N.JCT_SE, 32.07375, 34.79265),
+  node(N.JCT_ATM, 32.07375, 34.79179),
+  node(N.PARKING_ENTRANCE, 32.07401, 34.7911),
+];
+
+export const DEMO_EDGES: GraphEdge[] = [
+  // N-S spine
+  edge(N.MAIN_ENTRANCE, N.JCT_SPINE_SOUTH, 13),
+  edge(N.JCT_SPINE_SOUTH, N.INFO_DESK, 57),
+  edge(N.INFO_DESK, N.JCT_SPINE_FOOD, 32),
+  edge(N.JCT_SPINE_FOOD, N.FOOD_COURT, 16),
+  edge(N.FOOD_COURT, N.JCT_SPINE_NORTH, 13),
+  edge(N.JCT_SPINE_NORTH, N.NORTH_EXIT, 8),
+  // E-W corridor east
+  edge(N.INFO_DESK, N.ELEVATOR, 38),
+  edge(N.ELEVATOR, N.JCT_EAST, 14),
+  edge(N.JCT_EAST, N.CITY_PHARMACY, 21),
+  edge(N.CITY_PHARMACY, N.RESTROOMS_EAST, 15),
+  // E-W corridor west
+  edge(N.INFO_DESK, N.JCT_WEST, 57),
+  edge(N.JCT_WEST, N.STARBUCKS, 16),
+  edge(N.STARBUCKS, N.RESTROOMS_WEST, 14),
+  edge(N.RESTROOMS_WEST, N.PARKING_ENTRANCE, 7),
+  // South-west sub-corridor
+  edge(N.JCT_WEST, N.JCT_SW, 29),
+  edge(N.JCT_SW, N.MODE_FASHION, 17),
+  edge(N.JCT_SW, N.JCT_ATM, 28),
+  edge(N.JCT_ATM, N.ATM, 22),
+  // South-east sub-corridor
+  edge(N.JCT_EAST, N.JCT_SE, 29),
+  edge(N.JCT_SE, N.IZONE, 21),
+];

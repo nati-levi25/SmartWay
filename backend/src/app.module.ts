@@ -5,6 +5,7 @@ import configuration from './config/configuration';
 import { DatabaseModule } from './database/database.module';
 import { HealthModule } from './health/health.module';
 import { FloorsModule } from './modules/floors/floors.module';
+import { NavigationModule } from './modules/navigation/navigation.module';
 import { PoisModule } from './modules/pois/pois.module';
 import { VenuesModule } from './modules/venues/venues.module';
 
@@ -30,6 +31,7 @@ import { VenuesModule } from './modules/venues/venues.module';
     VenuesModule,
     FloorsModule,
     PoisModule,
+    NavigationModule,
   ],
 })
 export class AppModule implements NestModule {

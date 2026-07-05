@@ -20,6 +20,7 @@ const mockPoi = (overrides: Partial<PoiResponseDto> = {}): PoiResponseDto => ({
   isSearchable: true,
   isPromoted: false,
   sortOrder: 0,
+  navigationNodeId: null,
   createdAt: '2026-07-02T12:00:00Z',
   updatedAt: '2026-07-02T12:00:00Z',
   ...overrides,
