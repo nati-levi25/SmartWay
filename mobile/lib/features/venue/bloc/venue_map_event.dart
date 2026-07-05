@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:smartway/features/venue/data/models/floor_model.dart';
+import 'package:smartway/features/venue/data/models/navigation_node_model.dart';
 import 'package:smartway/features/venue/data/models/poi_model.dart';
 
 sealed class VenueMapEvent extends Equatable {
@@ -38,4 +39,30 @@ final class VenueMapPoiSelected extends VenueMapEvent {
 
 final class VenueMapPoiDeselected extends VenueMapEvent {
   const VenueMapPoiDeselected();
+}
+
+final class VenueMapNavigationStarted extends VenueMapEvent {
+  const VenueMapNavigationStarted({required this.destinationPoi});
+
+  final Poi destinationPoi;
+
+  @override
+  List<Object?> get props => [destinationPoi];
+}
+
+final class VenueMapOriginSelected extends VenueMapEvent {
+  const VenueMapOriginSelected({required this.origin});
+
+  final NavigationNode origin;
+
+  @override
+  List<Object?> get props => [origin];
+}
+
+final class VenueMapRouteCleared extends VenueMapEvent {
+  const VenueMapRouteCleared();
+}
+
+final class VenueMapRouteRetried extends VenueMapEvent {
+  const VenueMapRouteRetried();
 }

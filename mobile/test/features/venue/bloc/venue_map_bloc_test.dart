@@ -8,9 +8,12 @@ import 'package:smartway/features/venue/bloc/venue_map_state.dart';
 import 'package:smartway/features/venue/data/models/floor_model.dart';
 import 'package:smartway/features/venue/data/models/poi_model.dart';
 import 'package:smartway/features/venue/data/models/venue_model.dart';
+import 'package:smartway/features/venue/data/repositories/navigation_repository.dart';
 import 'package:smartway/features/venue/data/repositories/venue_repository.dart';
 
 class _MockVenueRepository extends Mock implements VenueRepository {}
+
+class _MockNavigationRepository extends Mock implements NavigationRepository {}
 
 const _venueId = 'b1e7f3a2-0001-4e2a-9b3c-f8d2a5c7e901';
 const _floorId = 'c2f8a4b1-0002-4f3b-8c4d-a9e1b6d8f012';
@@ -55,12 +58,17 @@ const _poi = Poi(
 
 void main() {
   late _MockVenueRepository repository;
+  late _MockNavigationRepository navRepository;
 
   setUp(() {
     repository = _MockVenueRepository();
+    navRepository = _MockNavigationRepository();
   });
 
-  VenueMapBloc buildBloc() => VenueMapBloc(venueRepository: repository);
+  VenueMapBloc buildBloc() => VenueMapBloc(
+    venueRepository: repository,
+    navigationRepository: navRepository,
+  );
 
   group('VenueMapBloc', () {
     test('initial state is VenueMapInitial', () {

@@ -12,4 +12,7 @@ abstract final class ApiConstants {
   static String floorById(String id) => '/floors/$id';
   static String poisByFloor(String floorId) => '/floors/$floorId/pois';
   static String poiById(String id) => '/pois/$id';
+  static String originNodesByFloor(String floorId) =>
+      '/floors/$floorId/origin-nodes';
+  static String routeByFloor(String floorId) => '/floors/$floorId/route';
 }

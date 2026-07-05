@@ -46,6 +46,7 @@ class Poi extends Equatable {
     required this.isSearchable,
     required this.isPromoted,
     required this.sortOrder,
+    this.navigationNodeId,
   });
 
   factory Poi.fromJson(Map<String, dynamic> json) {
@@ -73,6 +74,7 @@ class Poi extends Equatable {
       isSearchable: json['isSearchable'] as bool,
       isPromoted: json['isPromoted'] as bool,
       sortOrder: (json['sortOrder'] as num).toInt(),
+      navigationNodeId: json['navigationNodeId'] as String?,
     );
   }
 
@@ -87,6 +89,7 @@ class Poi extends Equatable {
   final bool isSearchable;
   final bool isPromoted;
   final int sortOrder;
+  final String? navigationNodeId;
 
   String? get phone => metadata['phone'] as String?;
   String? get openingHours => metadata['openingHours'] as String?;
